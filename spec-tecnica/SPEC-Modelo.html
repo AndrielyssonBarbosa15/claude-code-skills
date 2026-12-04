@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- SEGURANÇA: não altere. Só executa o script de paginação (hash SHA-256); bloqueia rede, formulários,
+         frames e scripts injetados. Imagens apenas locais. Validado por scripts/Test-SpecHtml.ps1. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dW07qymM/EX0XEA+sth/r5o/MYGGrqUE6fKfLE9z8vY='; style-src 'unsafe-inline'; img-src 'self' file: data:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'" />
+    <meta name="referrer" content="no-referrer" />
+    <title>SPEC - {{CARD_ID}}</title>
+    <!--
+      MODELO DA SKILL spec-tecnica
+      ─────────────────────────────────
+      • Escreva TODO o conteúdo dentro do elemento main#doc-source, em blocos (filhos diretos).
+      • O script ao final distribui os blocos em folhas A4 (210 × 297 mm), injeta o cabeçalho
+        em cada folha e numera as páginas. Não crie <div class="page"> manualmente.
+      • Bloco que não cabe no espaço restante da folha vai inteiro para a folha seguinte.
+      • Bloco maior que uma folha inteira só é dividido se tiver um elemento com a classe
+        "split" (tabela → divide por linha e repete o cabeçalho; lista/código → divide por item).
+      • Elementos com a classe "keep-next" (títulos de seção) nunca ficam sozinhos no fim da folha.
+      • Substitua todos os marcadores {{...}} e remova os blocos de exemplo não utilizados.
+    -->
+    <style>
+      /* ══════════ Reset ══════════ */
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      html, body {
+        font-family: Arial, Helvetica, sans-serif;
+        color: #000;
+      }
+
+      body { background: #d9d9d9; }
+
+      /* ══════════ Folha A4 ══════════ */
+      @page { size: A4 portrait; margin: 0; } /* margem 0 = sem título, data, URL e paginação do navegador */
+
+      .page {
+        width: 210mm;
+        height: 297mm;
+        margin: 10mm auto;
+        padding: 12mm 15mm 9mm 15mm;
+        background: #fff;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, .25);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .page-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .page-footer {
+        flex: 0 0 auto;
+        height: 6mm;
+        padding-top: 2mm;
+        border-top: 1px solid #999;
+        display: flex;
+        justify-content: space-between;
+        font-size: 8pt;
+        color: #444;
+      }
+
+      #doc-source { width: 180mm; margin: 0 auto; } /* largura útil da folha, usada antes da paginação */
+
+      @media print {
+        html, body { background: #fff; width: 210mm; }
+        .page {
+          margin: 0;
+          box-shadow: none;
+          height: 296.6mm; /* evita folha em branco por arredondamento */
+          break-after: page;
+          page-break-after: always;
+        }
+        .page:last-child { break-after: auto; page-break-after: auto; }
+      }
+
+      /* ══════════ Cabeçalho ══════════ */
+      .header-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1.5px solid #000;
+        margin-bottom: 5mm;
+        flex: 0 0 auto;
+        table-layout: fixed;
+      }
+
+      .header-table td {
+        border: 1px solid #000;
+        padding: 4px 6px;
+        vertical-align: middle;
+        text-align: center;
+        font-size: 8.5pt;
+      }
+
+      .logo-cell { width: 30mm; border-right: 1.5px solid #000; }
+      .logo-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; }
+      .logo-symbol { font-size: 24pt; font-weight: 900; font-style: italic; color: #003087; line-height: 1; letter-spacing: -2px; }
+      .logo-brand  { font-size: 8.5pt; font-weight: 700; color: #003087; letter-spacing: 1px; text-transform: uppercase; overflow-wrap: anywhere; line-height: 1.2; }
+      .logo-sub    { font-size: 7pt; color: #003087; letter-spacing: .5px; }
+
+      .spec-title-cell { font-size: 14pt !important; font-weight: 700; letter-spacing: .5px; padding: 8px !important; }
+      .meta-label { font-weight: 700; background: #f2f2f2; }
+
+      /* ══════════ Títulos ══════════ */
+      .section-title {
+        font-size: 11.5pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        border-bottom: 1.5px solid #000;
+        padding-bottom: 3px;
+        margin: 0 0 3mm 0;
+      }
+
+      .page-body > .section-title:not(:first-child) { margin-top: 5mm; }
+
+      .subsection-title {
+        font-size: 10.5pt;
+        font-weight: 700;
+        margin: 0 0 2mm 0;
+      }
+
+      .block { padding: 0 0 4mm 2mm; }
+
+      /* ══════════ Texto ══════════ */
+      p, li { font-size: 10pt; line-height: 1.5; text-align: justify; }
+      p + p { margin-top: 2mm; }
+
+      ul.spec-list { margin: 1mm 0 1mm 6mm; }
+      ul.spec-list li { margin-bottom: 1.2mm; }
+      ul.spec-list ul.spec-list { margin-top: 1mm; }
+      .criteria-label { font-weight: 700; }
+
+      .note {
+        font-size: 8.5pt;
+        line-height: 1.45;
+        margin-top: 1.5mm;
+        color: #333;
+      }
+
+      .callout {
+        border-left: 3px solid #003087;
+        background: #eef3fb;
+        padding: 2mm 3mm;
+        font-size: 9.5pt;
+        margin: 1mm 0 2mm 0;
+      }
+
+      /* ══════════ Tabelas ══════════ */
+      table.data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1mm;
+      }
+
+      .data-table th {
+        background: #c6d9f1;
+        font-size: 9pt;
+        font-weight: 700;
+        text-align: center;
+        border: 1px solid #000;
+        padding: 4px 6px;
+      }
+
+      .data-table td {
+        font-size: 9pt;
+        border: 1px solid #000;
+        padding: 3px 6px;
+        vertical-align: top;
+        word-break: break-word;
+      }
+
+      .data-table tr { break-inside: avoid; page-break-inside: avoid; }
+      .data-table .c-num    { width: 9mm; text-align: center; font-weight: 700; color: #444; }
+      .data-table .c-center { text-align: center; }
+      .data-table .c-type   { width: 26mm; text-align: center; }
+      .data-table .c-resp   { width: 32mm; text-align: center; }
+      .data-table code      { font-family: Consolas, "Courier New", monospace; font-size: 8.5pt; }
+
+      .st-on   { color: #1b5e20; font-weight: 700; text-align: center; }
+      .st-off  { color: #8b0000; font-weight: 700; text-align: center; }
+      .st-na   { color: #444; font-style: italic; text-align: center; }
+
+      .tag {
+        display: inline-block;
+        padding: 0 5px;
+        border-radius: 3px;
+        font-size: 8pt;
+        font-weight: 700;
+        border: 1px solid currentColor;
+      }
+      .tag-manual { color: #8a5a00; }
+      .tag-auto   { color: #1b5e20; }
+
+      /* ══════════ Bloco de código (package.xml) ══════════ */
+      .code-block {
+        background: #1e1e1e;
+        color: #d4d4d4;
+        border-radius: 4px;
+        padding: 3mm 4mm;
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 7.5pt;
+        line-height: 1.4;
+      }
+      .code-block .ln { white-space: pre-wrap; word-break: break-all; min-height: 1.4em; }
+      .xml-decl  { color: #9cdcfe; }
+      .xml-tag   { color: #4ec9b0; }
+      .xml-attr  { color: #9cdcfe; }
+      .xml-value { color: #ce9178; }
+      .xml-text  { color: #d4d4d4; }
+
+      /* ══════════ Evidências de teste ══════════ */
+      .test-label { font-size: 10pt; font-weight: 700; margin-bottom: 1.5mm; }
+      .test-desc  { font-size: 9pt; margin-bottom: 2mm; }
+
+      .test-img-wrap {
+        border: 1px solid #bbb;
+        border-radius: 4px;
+        background: #f9f9f9;
+        padding: 2mm;
+        text-align: center;
+      }
+
+      .test-img-wrap img {
+        max-width: 100%;
+        max-height: 165mm; /* garante que título + imagem caibam em uma folha */
+        object-fit: contain;
+        display: inline-block;
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- ══════════════  CABEÇALHO (repetido em todas as folhas)  ══════════════ -->
+    <template id="header-tpl">
+      <table class="header-table">
+        <colgroup><col style="width:30mm" /><col /><col /><col /><col style="width:22mm" /></colgroup>
+        <tbody>
+          <tr>
+            <td class="logo-cell" rowspan="5">
+              <!-- Logo textual: {{LOGO_SIMBOLO}} = inicial da empresa; {{EMPRESA}} = nome da empresa/cliente;
+                   {{LOGO_SUB}} = unidade/área (remova o span se não houver). -->
+              <div class="logo-wrap">
+                <span class="logo-symbol">{{LOGO_SIMBOLO}}</span>
+                <span class="logo-brand">{{EMPRESA}}</span>
+                <span class="logo-sub">{{LOGO_SUB}}</span>
+              </div>
+            </td>
+            <td class="spec-title-cell" colspan="4">DOCUMENTAÇÃO TÉCNICA</td>
+          </tr>
+          <tr>
+            <td class="meta-label">Módulo / Área</td>
+            <td class="meta-label" colspan="3">Card</td>
+          </tr>
+          <tr>
+            <td>{{MODULO}}</td>
+            <td colspan="3">{{CARD_TITULO}}</td>
+          </tr>
+          <tr>
+            <td class="meta-label">Data</td>
+            <td class="meta-label">Desenvolvedor</td>
+            <td class="meta-label">P. O.</td>
+            <td class="meta-label">Versão</td>
+          </tr>
+          <tr>
+            <td>{{DATA}}</td>
+            <td>{{DESENVOLVEDOR}}</td>
+            <td>{{PO}}</td>
+            <td>{{VERSAO}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </template>
+
+    <!-- ══════════════  CONTEÚDO (fluxo contínuo; a paginação é automática)  ══════════════ -->
+    <main id="doc-source">
+
+      <!-- ───────── 1. OBJETIVO ───────── -->
+      <div class="section-title keep-next">1.&nbsp; Objetivo</div>
+
+      <section class="block">
+        <div class="subsection-title">1.1 &nbsp;Contexto</div>
+        <p>{{CONTEXTO}}</p>
+      </section>
+
+      <section class="block">
+        <div class="subsection-title">1.2 &nbsp;O Que Precisamos Fazer</div>
+        <p>{{O_QUE_PRECISAMOS_FAZER}}</p>
+      </section>
+
+      <section class="block">
+        <div class="subsection-title">1.3 &nbsp;Critérios de Aceite</div>
+        <ul class="spec-list split">
+          <li>
+            <span class="criteria-label">Critério #1 –</span> {{CRITERIO_1}}
+            <ul class="spec-list">
+              <li>{{DETALHE}}</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ───────── 2. ITENS DESENVOLVIDOS (uma subseção por <name>) ───────── -->
+      <div class="section-title keep-next">2.&nbsp; Itens Desenvolvidos</div>
+
+      <!-- Tipos SEM objeto pai (Flow, ApexClass, Bot, Queue, Role…) -->
+      <section class="block">
+        <div class="subsection-title">2.1 &nbsp;{{TIPO}}</div>
+        <table class="data-table split">
+          <thead>
+            <tr><th class="c-num">#</th><th>ApiName</th><th>Label</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="c-num">1</td><td>{{API_NAME}}</td><td>{{LABEL}}</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Tipos COM objeto pai (CustomField, CustomMetadata, RecordType, ListView…) -->
+      <section class="block">
+        <div class="subsection-title">2.2 &nbsp;{{TIPO}}</div>
+        <table class="data-table split">
+          <thead>
+            <tr><th class="c-num">#</th><th>Objeto</th><th>ApiName</th><th>Label</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="c-num">1</td><td>{{OBJETO}}</td><td>{{API_NAME}}</td><td>{{LABEL}}</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ───────── 3. PACOTE ───────── -->
+      <div class="section-title keep-next">3.&nbsp; Pacote de Implantação (package.xml)</div>
+
+      <section class="block">
+        <div class="code-block split">
+<div class="ln"><span class="xml-decl">&lt;?xml version="1.0" encoding="UTF-8" standalone="yes"?&gt;</span></div>
+<div class="ln"><span class="xml-tag">&lt;Package</span> <span class="xml-attr">xmlns=</span><span class="xml-value">"http://soap.sforce.com/2006/04/metadata"</span><span class="xml-tag">&gt;</span></div>
+<div class="ln">    <span class="xml-tag">&lt;types&gt;</span></div>
+<div class="ln">        <span class="xml-tag">&lt;members&gt;</span><span class="xml-text">{{MEMBER}}</span><span class="xml-tag">&lt;/members&gt;</span></div>
+<div class="ln">        <span class="xml-tag">&lt;name&gt;</span><span class="xml-text">{{TIPO}}</span><span class="xml-tag">&lt;/name&gt;</span></div>
+<div class="ln">    <span class="xml-tag">&lt;/types&gt;</span></div>
+<div class="ln">    <span class="xml-tag">&lt;version&gt;</span><span class="xml-text">{{VERSION}}</span><span class="xml-tag">&lt;/version&gt;</span></div>
+<div class="ln"><span class="xml-tag">&lt;/Package&gt;</span></div>
+        </div>
+      </section>
+
+      <!-- ───────── 4. PRÉ DEPLOY ───────── -->
+      <div class="section-title keep-next">4.&nbsp; Pré Deploy</div>
+
+      <!-- Sem ações: mantenha apenas este bloco -->
+      <section class="block">
+        <div class="callout">Não há ações de pré deploy para esta implantação.</div>
+      </section>
+
+      <!-- ───────── 5. PÓS DEPLOY ───────── -->
+      <div class="section-title keep-next">5.&nbsp; Pós Deploy</div>
+
+      <!-- 5.1 Resumo das etapas -->
+      <section class="block">
+        <div class="subsection-title">5.1 &nbsp;Resumo das Etapas</div>
+        <p style="margin-bottom:2mm;">Execute as etapas a seguir após a implantação do pacote, na ordem indicada.</p>
+        <table class="data-table split">
+          <thead>
+            <tr><th class="c-num">#</th><th>Ação</th><th class="c-type">Tipo</th><th class="c-resp">Executor</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="c-num">1</td>
+              <td>{{ACAO}}</td>
+              <td class="c-type"><span class="tag tag-manual">Manual</span></td>
+              <td class="c-resp">Administrador SF</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 5.2+ Detalhe de cada etapa (uma subseção por etapa que tenha itens) -->
+      <section class="block">
+        <div class="subsection-title">5.2 &nbsp;Etapa 1 – {{ACAO}}</div>
+        <table class="data-table split">
+          <thead>
+            <tr><th class="c-num">#</th><th>Item</th><th>ApiName</th><th style="width:30mm;">Situação Esperada</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="c-num">1</td><td>{{LABEL}}</td><td>{{API_NAME}}</td><td class="st-on">ATIVO</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ───────── 6. TESTES DO DESENVOLVEDOR (somente se houver pasta Testes) ───────── -->
+      <div class="section-title keep-next">6.&nbsp; Testes do Desenvolvedor</div>
+
+      <section class="block">
+        <div class="test-label">Teste #1 – {{TITULO_TESTE}}</div>
+        <div class="test-desc">{{DESCRICAO_TESTE}}</div>
+        <div class="test-img-wrap">
+          <img src="Testes/{{ARQUIVO}}" alt="Evidência – Teste #1" />
+        </div>
+      </section>
+
+    </main>
+
+    <div id="doc-pages"></div>
+
+    <!-- ══════════════  PAGINAÇÃO A4  ══════════════ -->
+    <script>
+      (function () {
+        function paginate() {
+          var source = document.getElementById('doc-source');
+          var target = document.getElementById('doc-pages');
+          var headerTpl = document.getElementById('header-tpl');
+          var body = null;
+
+          function newPage() {
+            var page = document.createElement('div');
+            page.className = 'page';
+            page.appendChild(headerTpl.content.cloneNode(true));
+            body = document.createElement('div');
+            body.className = 'page-body';
+            page.appendChild(body);
+            var footer = document.createElement('div');
+            footer.className = 'page-footer';
+            footer.innerHTML = '<span></span><span class="page-num"></span>';
+            page.appendChild(footer);
+            target.appendChild(page);
+          }
+
+          function fits() { return body.scrollHeight <= body.clientHeight + 1; }
+
+          // Elemento que pode ser dividido: tabela (linhas do tbody) ou lista/código (filhos).
+          function splitHost(el) {
+            var host = el.classList && el.classList.contains('split') ? el : el.querySelector && el.querySelector('.split');
+            if (!host) return null;
+            return host.tagName === 'TABLE' ? host.tBodies[0] : host;
+          }
+
+          function place(group) {
+            group.forEach(function (el) { body.appendChild(el); });
+            if (fits()) return;
+
+            // Não coube no espaço restante: o grupo inteiro vai para a folha seguinte.
+            if (body.children.length > group.length) {
+              newPage();
+              group.forEach(function (el) { body.appendChild(el); });
+              if (fits()) return;
+            }
+
+            // Grupo maior que uma folha inteira: divide o último bloco, se for divisível.
+            var last = group[group.length - 1];
+            var units = splitHost(last);
+            if (!units || units.children.length < 2) return;
+
+            var moved = [];
+            while (!fits() && units.children.length > 1) {
+              moved.unshift(units.lastElementChild);
+              units.removeChild(units.lastElementChild);
+            }
+            if (!moved.length) return;
+
+            var cont = last.cloneNode(true);
+            var contUnits = splitHost(cont);
+            while (contUnits.firstChild) contUnits.removeChild(contUnits.firstChild);
+            moved.forEach(function (u) { contUnits.appendChild(u); });
+            var title = cont.querySelector('.subsection-title, .test-label');
+            if (title && title.textContent.indexOf('(continuação)') < 0) {
+              title.textContent = title.textContent + ' (continuação)';
+            }
+            newPage();
+            place([cont]);
+          }
+
+          // Agrupa títulos "keep-next" com o bloco seguinte.
+          var items = Array.prototype.slice.call(source.children);
+          var groups = [];
+          for (var i = 0; i < items.length; i++) {
+            var g = [items[i]];
+            while (g[g.length - 1].classList.contains('keep-next') && i + 1 < items.length) {
+              g.push(items[++i]);
+            }
+            groups.push(g);
+          }
+
+          newPage();
+          groups.forEach(place);
+          source.parentNode.removeChild(source);
+
+          // Remove folha final vazia e numera as páginas.
+          var pages = target.querySelectorAll('.page');
+          var lastPage = pages[pages.length - 1];
+          if (lastPage && !lastPage.querySelector('.page-body').children.length && pages.length > 1) {
+            lastPage.parentNode.removeChild(lastPage);
+            pages = target.querySelectorAll('.page');
+          }
+          pages.forEach(function (p, idx) {
+            p.querySelector('.page-num').textContent = 'Página ' + (idx + 1) + ' de ' + pages.length;
+          });
+          document.documentElement.setAttribute('data-paginated', 'true');
+        }
+
+        // Aguarda imagens e fontes para medir alturas corretamente.
+        window.addEventListener('load', function () {
+          if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(paginate);
+          } else {
+            paginate();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
