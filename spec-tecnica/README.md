@@ -30,7 +30,7 @@ Esta skill do Claude Code gera a **documentação técnica (SPEC) de implantaç�
 | Item | Detalhe |
 |---|---|
 | Claude Code | CLI, extensão do VS Code ou app desktop, aberto na raiz do repositório |
-| Skill | Pasta `.claude/skills/spec-tecnica/` presente no repositório |
+| Skill | A pasta `spec-tecnica` deve ficar dentro da pasta `C:\Users\<<Seu Usuário>>\.claude\skills\` |
 | Navegador | Microsoft Edge ou Google Chrome instalado (para gerar o PDF) |
 | Branch | Branch ou projeto do desenvolvimento em checkout (para que as Labels sejam encontradas) |
 
