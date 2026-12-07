@@ -5,7 +5,7 @@ Esta skill do Claude Code gera a **documentação técnica (SPEC) de implantaç�
 - **HTML** com folhas A4, cabeçalho em todas as páginas e quebra automática de conteúdo.
 - **PDF** com texto selecionável, sem título, data, hora ou caminho do navegador.
 
-> **Escopo restrito:** a skill apenas gera documentação. Ela **não** faz deploy, commit nem consultas ou leitura de registros, locais ou remotos (ver [1.1](#11-o-que-a-skill-não-faz)).
+> **Escopo restrito:** a skill apenas gera documentação. Ela **não** faz deploy, commit nem consultas ou leitura de registros, locais ou remotos (ver [1.2](#12-o-que-a-skill-não-faz)).
 
 ---
 
@@ -36,7 +36,37 @@ Esta skill do Claude Code gera a **documentação técnica (SPEC) de implantaç�
 
 > A skill fica disponível após abrir uma **nova sessão** do Claude Code. Para conferir, digite `/` no chat e procure `spec-tecnica`.
 
-### 1.1 O que a skill não faz
+### 1.1 Instalação
+
+Arquivos baixados pelo navegador (ZIP do GitHub), pelo Teams ou por e-mail recebem do Windows a marca "baixado da internet". Com a política `RemoteSigned` da empresa, aplicada por GPO, scripts `.ps1` marcados e sem assinatura **não executam**, e o `-ExecutionPolicy Bypass` da skill não supera essa política. Instale de uma das formas abaixo.
+
+**Opção A – `git clone` (recomendada).** Arquivos criados pelo Git não recebem a marca:
+
+```powershell
+git clone https://github.com/AndrielyssonBarbosa15/claude-code-skills.git "$env:TEMP\claude-code-skills"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\skills" | Out-Null
+Copy-Item "$env:TEMP\claude-code-skills\spec-tecnica" "$env:USERPROFILE\.claude\skills\" -Recurse -Force
+```
+
+Para atualizar, rode `git -C "$env:TEMP\claude-code-skills" pull` e repita o `Copy-Item`.
+
+**Opção B – ZIP ou arquivo recebido.** Depois de copiar a pasta, remova a marca dos arquivos. Cole o comando direto no terminal (comandos digitados não passam pela política de execução):
+
+```powershell
+Get-ChildItem "$env:USERPROFILE\.claude\skills\spec-tecnica" -Recurse -File | Unblock-File
+```
+
+> Desbloqueie o ZIP **antes** de extrair (botão direito → Propriedades → **Desbloquear**) para que os arquivos extraídos já saiam sem a marca.
+
+**Conferir:** o comando abaixo não deve listar nenhum arquivo.
+
+```powershell
+Get-ChildItem "$env:USERPROFILE\.claude\skills\spec-tecnica" -Recurse -File | Where-Object { Get-Item $_.FullName -Stream Zone.Identifier -ErrorAction SilentlyContinue } | Select-Object FullName
+```
+
+> Se a política da máquina for `AllSigned` (`Get-ExecutionPolicy -List`), nenhuma das opções resolve: os scripts precisam ser assinados com o certificado de assinatura de código da empresa. Peça ao time de TI.
+
+### 1.2 O que a skill não faz
 
 As restrições abaixo são obrigatórias. A skill recusa o pedido, mesmo que ele venha do usuário ou do comentário do XML.
 
@@ -520,11 +550,11 @@ Revise o pré e o pós deploy da SPEC e sugira ações que estejam faltando.
 | PDF com página em branco ou cortada | Escala ou margens alteradas no CTRL+P | Use escala 100% e margens padrão, ou o script `Export-SpecPdf.ps1` |
 | PDF sem cores | "Gráficos de plano de fundo" desmarcado | Marque a opção no CTRL+P |
 | `Microsoft Edge ou Google Chrome não encontrado` | Navegador fora do caminho padrão | Instale o Edge ou o Chrome no caminho padrão |
-| Erro de execução de script | Política de execução do PowerShell | Use `-ExecutionPolicy Bypass`, como nos exemplos |
+| Erro de execução de script ("não está assinado digitalmente" / scripts bloqueados) | Arquivos da skill marcados como "baixados da internet" e política `RemoteSigned` por GPO, que ignora o `-ExecutionPolicy Bypass` | Reinstale com `git clone` ou rode `Unblock-File` nos arquivos (ver [1.1](#11-instalação)) |
 | Contexto genérico | XML sem comentário e commits pouco descritivos | Informe o contexto no pedido (seção 3.7) |
 | HTML e PDF sem formatação (sem cabeçalho, cores e tabelas) | `<style>` ou `<template id="header-tpl">` descartado na montagem do HTML | A validação da seção 5.4 bloqueia esse caso; se ocorrer, peça para refazer o HTML a partir de uma nova cópia do modelo |
 | Validação da estrutura com `FALHA` | HTML editado manualmente sem preservar a estrutura do modelo | Restaure o `<style>`, o cabeçalho, o `<main>` e o `<script>`, ou gere novamente |
-| A skill recusa deploy, commit ou consulta | Ações fora do escopo da skill (seção 1.1) | Execute essas ações manualmente |
+| A skill recusa deploy, commit ou consulta | Ações fora do escopo da skill (seção 1.2) | Execute essas ações manualmente |
 
 ---
 
@@ -550,7 +580,7 @@ Revise o pré e o pós deploy da SPEC e sugira ações que estejam faltando.
 | Tipos de metadado e tags de Label | Tabela `$map` em `scripts/Get-PackageLabels.ps1` |
 | Script de paginação do modelo | `<script>` do `SPEC-Modelo.html` **e** o hash da CSP (ver 11.3) |
 
-> **Instalação:** copie a pasta `spec-tecnica` inteira para `%USERPROFILE%\.claude\skills\` e abra uma nova sessão do Claude Code. Os scripts são chamados por esse caminho (`$env:USERPROFILE/.claude/skills/spec-tecnica/scripts/...`); se instalar em outro local, a skill usa a pasta informada pelo Claude Code ao carregá-la.
+> **Instalação:** instale a pasta `spec-tecnica` inteira em `%USERPROFILE%\.claude\skills\` conforme a [seção 1.1](#11-instalação) e abra uma nova sessão do Claude Code. Os scripts são chamados por esse caminho (`$env:USERPROFILE/.claude/skills/spec-tecnica/scripts/...`); se instalar em outro local, a skill usa a pasta informada pelo Claude Code ao carregá-la.
 
 ---
 
