@@ -41,7 +41,7 @@ Esta skill do Claude Code gera a **documentação técnica (SPEC) de implantaç�
 Arquivos baixados pelo navegador (ZIP do GitHub), pelo Teams ou por e-mail recebem do Windows a marca "baixado da internet". Com a política `RemoteSigned` da empresa, aplicada por GPO, scripts `.ps1` marcados e sem assinatura **não executam**, e o `-ExecutionPolicy Bypass` da skill não supera essa política. Instale de uma das formas abaixo.
 
 **Opção A – `git clone` (recomendada).** Arquivos criados pelo Git não recebem a marca:
-> Para instalar a skill, rode no Windows PowerShell:
+> Para instalar a skill, rode no Windows PowerShell (necessário ter o git instalado na máquina):
 
 ```powershell
 git clone https://github.com/AndrielyssonBarbosa15/claude-code-skills.git "$env:TEMP\claude-code-skills"
