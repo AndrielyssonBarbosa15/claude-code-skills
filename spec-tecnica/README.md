@@ -7,6 +7,8 @@ Esta skill do Claude Code gera a **documentação técnica (SPEC) de implantaç�
 
 > **Escopo restrito:** a skill apenas gera documentação. Ela **não** faz deploy, commit nem consultas ou leitura de registros, locais ou remotos (ver [1.2](#12-o-que-a-skill-não-faz)).
 
+> **Manutenções:** veja o que mudou na skill no [CHANGELOG.md](https://github.com/AndrielyssonBarbosa15/claude-code-skills/blob/main/CHANGELOG.md) do repositório.
+
 ---
 
 ## Sumário
@@ -54,6 +56,8 @@ Copy-Item "$env:TEMP\claude-code-skills\spec-tecnica" "$env:USERPROFILE\.claude\
 git -C "$env:TEMP\claude-code-skills" pull
 Copy-Item "$env:TEMP\claude-code-skills\spec-tecnica" "$env:USERPROFILE\.claude\skills\" -Recurse -Force
 ```
+
+> Se a pasta temporária tiver sido limpa, repita o `git clone`. Para instalar por ZIP ou consultar os pré-requisitos, veja o guia da skill.
 
 **Opção B – ZIP ou arquivo recebido.** Depois de copiar a pasta, remova a marca dos arquivos. Cole o comando direto no terminal (comandos digitados não passam pela política de execução):
 
