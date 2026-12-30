@@ -7,7 +7,7 @@ Histórico de manutenções das skills do repositório, da mais recente para a m
 
 | Data | Tipo | Descrição |
 |---|---|---|
-| 30/12/2026 | Adicionado | Este histórico de manutenções, com link no README. |
+| 30/12/2026 | Adicionado | Histórico de manutenções, com link no README. |
 | 30/12/2026 | Corrigido | A branch base usada para gerar o contexto pelo histórico Git agora é detectada automaticamente (`main`, `master` ou a branch padrão do remoto). Antes, a comparação era sempre com a `master` e falhava em repositórios sem essa branch. |
 | 30/12/2026 | Corrigido | O `SKILL.md` e o README agora descrevem da mesma forma a leitura do código-fonte: a skill lê apenas os itens do pacote, para sugerir ações de pré e pós deploy, e não copia nenhum trecho para a SPEC. |
 | 11/12/2026 | Alterado | README: o Git passou a constar como requisito da instalação por `git clone`. |
