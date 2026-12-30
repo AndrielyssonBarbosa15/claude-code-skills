@@ -2,7 +2,7 @@
 
 Histórico de manutenções das skills do repositório, da mais recente para a mais antiga. Clique no nome da skill para ver as mudanças. Para recebê-las, atualize a skill conforme a [seção Instalação do README](README.md#instalação).
 
-<details>
+<details open>
 <summary><strong>spec-tecnica</strong></summary>
 
 | Data | Tipo | Descrição |
