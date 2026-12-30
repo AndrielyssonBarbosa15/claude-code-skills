@@ -29,16 +29,16 @@ Copy-Item "$env:TEMP\claude-code-skills\<<skill-desejada>>" "$env:USERPROFILE\.c
 
 > Se a pasta temporária tiver sido limpa, repita o `git clone`. Para instalar por ZIP ou consultar os pré-requisitos, veja o guia da skill.
 
-> No gia de uso de cada Skill possui o comando exato para instalação.
+No gia de uso de cada Skill possui o comando exato para instalação e atualização.
 
 ## Estrutura do repositório
 
 ```
 claude-code-skills/
 ├── README.md         ← este arquivo
-├── CHANGELOG.md      ← manutenções de todas as skills
+├── CHANGELOG.md      ← histórico de manutenções de todas as skills
 └── spec-tecnica/     ← uma pasta por skill
-    ├── README.md     ← guia de uso
+    ├── README.md     ← guia de uso da skill
     ├── SKILL.md      ← instruções que o Claude segue
     └── ...           ← modelos e scripts da skill
 ```
