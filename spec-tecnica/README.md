@@ -7,6 +7,8 @@ Esta skill do Claude Code gera a **documentação técnica (SPEC) de implantaç�
 
 > **Escopo restrito:** a skill apenas gera documentação. Ela **não** faz deploy, commit nem consultas ou leitura de registros, locais ou remotos (ver [1.2](#12-o-que-a-skill-não-faz)).
 
+> **Manutenções:** veja o que mudou na skill no [CHANGELOG.md](https://github.com/AndrielyssonBarbosa15/claude-code-skills/blob/main/CHANGELOG.md) do repositório.
+
 ---
 
 ## Sumário
@@ -55,6 +57,8 @@ git -C "$env:TEMP\claude-code-skills" pull
 Copy-Item "$env:TEMP\claude-code-skills\spec-tecnica" "$env:USERPROFILE\.claude\skills\" -Recurse -Force
 ```
 
+> Se a pasta temporária tiver sido limpa, repita o `git clone`. Para instalar por ZIP ou consultar os pré-requisitos, veja o guia da skill.
+
 **Opção B – ZIP ou arquivo recebido.** Depois de copiar a pasta, remova a marca dos arquivos. Cole o comando direto no terminal (comandos digitados não passam pela política de execução):
 
 ```powershell
@@ -85,8 +89,9 @@ As restrições abaixo são obrigatórias. A skill recusa o pedido, mesmo que el
 O que a skill pode fazer:
 
 - ler o XML, os comentários dele e as imagens da pasta `Testes/`;
-- ler os arquivos de metadado, apenas para obter as Labels;
-- ler o histórico Git (`git log`, `git diff`, `git show`), quando faltar contexto;
+- ler os arquivos de metadado, para obter as Labels;
+- ler o código-fonte dos itens do pacote, apenas para sugerir ações de pré e pós deploy (ver [5.5](#55-revisão-do-pré-e-pós-deploy)); nenhum trecho é copiado para a SPEC;
+- ler o histórico Git (`git log`, `git diff`, `git show`) e identificar branches (`git rev-parse`, `git symbolic-ref`), quando faltar contexto;
 - gravar o HTML e o PDF da SPEC e arquivos temporários no scratchpad da sessão.
 
 > O commit da SPEC gerada e o deploy do pacote continuam sob responsabilidade do desenvolvedor.
@@ -269,7 +274,7 @@ Critérios de aceite:
 
 ### 3.8 Contexto gerado pelo versionamento
 
-Sem contexto no XML e no prompt, a skill lê o histórico Git da branch (`git log` e `git diff --stat` contra a `master`). Com isso, gera o Contexto e o "O Que Precisamos Fazer" e omite os Critérios de Aceite. Para melhorar o resultado:
+Sem contexto no XML e no prompt, a skill lê o histórico Git da branch (`git log` e `git diff --stat` contra a branch principal do repositório, como `main` ou `master`, detectada automaticamente; se não for possível identificá-la, a skill pergunta). Com isso, gera o Contexto e o "O Que Precisamos Fazer" e omite os Critérios de Aceite. Para melhorar o resultado:
 
 - Escreva mensagens de commit descritivas.
 - Indique a branch no comentário do XML (`Branch: CPCC-XXXX_...`) ou no pedido:
@@ -404,7 +409,7 @@ O PDF só é gerado quando todas as verificações retornam `OK`. Em seguida, a 
 
 ### 5.5 Revisão do pré e pós deploy
 
-Depois de montar as Seções 4 e 5, a skill revisa as ações como Arquiteto de Soluções e procura ações manuais que estejam faltando ou que mereçam revisão. A revisão usa apenas os itens do pacote, os comentários do XML e o histórico Git; não consulta orgs nem registros.
+Depois de montar as Seções 4 e 5, a skill revisa as ações como Arquiteto de Soluções e procura ações manuais que estejam faltando ou que mereçam revisão. A revisão usa apenas os itens do pacote e o código-fonte deles (somente leitura), os comentários do XML e o histórico Git; não consulta orgs nem registros.
 
 As sugestões **não entram no documento automaticamente**. A skill apresenta uma pergunta de múltipla escolha, uma opção por sugestão, com o momento (pré ou pós deploy) e o motivo. Somente as sugestões aprovadas entram no HTML; em seguida, a skill valida a estrutura e gera o PDF novamente.
 
@@ -540,7 +545,7 @@ Revise o pré e o pós deploy da SPEC e sugira ações que estejam faltando.
 | Use imagens recortadas na área relevante | Usar capturas da tela inteira com texto ilegível |
 | Revise a SPEC no navegador antes de enviar o PDF | Enviar sem conferir Labels e critérios |
 
-> **Regras fixas da skill:** ela usa somente o XML ou a lista informada, os comentários do XML, a pasta `Testes/` e, quando falta contexto, o histórico Git (somente leitura). Fora disso, consulta os arquivos de metadado apenas para obter as Labels. Ela não inventa informações, não faz deploy nem commit e não executa consultas ou leitura de registros.
+> **Regras fixas da skill:** ela usa somente o XML ou a lista informada, os comentários do XML, a pasta `Testes/` e, quando falta contexto, o histórico Git (somente leitura). Fora disso, consulta os arquivos de metadado para obter as Labels e o código-fonte dos itens do pacote para sugerir ações de pré e pós deploy. Ela não inventa informações, não faz deploy nem commit e não executa consultas ou leitura de registros.
 
 ---
 
